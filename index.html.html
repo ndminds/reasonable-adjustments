@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Reasonable Adjustments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --cream:#FBF7F0;
+    --surface:#FFFDF9;
+    --ink:#2E2A26;
+    --ink-soft:#6B6358;
+    --teal:#2F6B5E;
+    --teal-deep:#245649;
+    --teal-tint:#EAF3F0;
+    --teal-tint-2:#DCEBE6;
+    --border:#E7DFD2;
+    --border-strong:#D8CDBA;
+    --focus:#C2783F;
+    --shadow:0 1px 2px rgba(46,42,38,.04),0 6px 22px rgba(46,42,38,.06);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Atkinson Hyperlegible',system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    padding:0 18px 140px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  header.top{padding:48px 0 8px;}
+  .kicker{
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--teal);font-weight:700;margin:0 0 10px;
+  }
+  h1{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:600;font-size:clamp(32px,6vw,46px);
+    line-height:1.08;margin:0 0 14px;letter-spacing:-.01em;
+  }
+  .lede{font-size:18px;color:var(--ink-soft);margin:0;max-width:60ch;}
+  section.card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:26px 24px;
+    margin:22px 0;
+    box-shadow:var(--shadow);
+  }
+  .card h2{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:600;font-size:24px;margin:0 0 4px;letter-spacing:-.01em;
+  }
+  .intro{color:var(--ink-soft);font-style:italic;margin:0 0 18px;font-size:16px;}
+  /* identity block */
+  .field-label{font-weight:700;font-size:15px;margin:0 0 8px;display:block;}
+  input[type=text],textarea{
+    width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+    background:#fff;border:1.5px solid var(--border-strong);border-radius:11px;
+    padding:12px 14px;line-height:1.5;
+  }
+  textarea{resize:vertical;min-height:66px;}
+  input[type=text]:focus,textarea:focus{
+    outline:3px solid var(--focus);outline-offset:1px;border-color:var(--teal);
+  }
+  .hint{font-size:14px;color:var(--ink-soft);margin:6px 0 0;}
+  .row-gap{margin-top:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 4px;}
+  .chip{
+    font-family:inherit;font-size:15px;cursor:pointer;
+    background:#fff;border:1.5px solid var(--border-strong);
+    color:var(--ink);padding:8px 15px;border-radius:999px;
+    transition:background .12s,border-color .12s,color .12s;
+  }
+  .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .chip:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  /* statement rows */
+  .statements{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    display:flex;align-items:flex-start;gap:14px;cursor:pointer;
+    border:1.5px solid var(--border);border-radius:13px;
+    padding:14px 16px;background:#fff;
+    transition:background .12s,border-color .12s;
+  }
+  .opt:hover{border-color:var(--border-strong);background:#FFFCF6;}
+  .opt:has(input:checked){background:var(--teal-tint);border-color:var(--teal);}
+  .opt:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px;}
+  .opt input{position:absolute;opacity:0;width:1px;height:1px;}
+  .box{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;
+    border:2px solid var(--border-strong);background:#fff;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .12s,border-color .12s;
+  }
+  .opt:has(input:checked) .box{background:var(--teal);border-color:var(--teal);}
+  .box svg{width:16px;height:16px;opacity:0;transition:opacity .12s;}
+  .opt:has(input:checked) .box svg{opacity:1;}
+  .opt .txt{font-size:16.5px;line-height:1.45;padding-top:2px;}
+  .ownwords{margin-top:18px;}
+  .ownwords .field-label{font-size:14px;color:var(--ink-soft);font-weight:700;}
+  /* action bar */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(251,247,240,.92);backdrop-filter:blur(8px);
+    border-top:1px solid var(--border-strong);
+    padding:14px 18px;
+  }
+  .bar-inner{
+    max-width:760px;margin:0 auto;display:flex;align-items:center;
+    gap:14px;flex-wrap:wrap;justify-content:space-between;
+  }
+  .count{font-size:15px;color:var(--ink-soft);}
+  .count b{color:var(--ink);font-weight:700;}
+  .actions{display:flex;gap:10px;}
+  button.btn{
+    font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;
+    border-radius:12px;padding:13px 22px;border:1.5px solid transparent;
+    transition:transform .08s,background .12s,box-shadow .12s;
+  }
+  button.btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--teal);color:#fff;box-shadow:var(--shadow);}
+  .btn-primary:hover{background:var(--teal-deep);}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border-color:var(--border-strong);}
+  .btn-ghost:hover{background:#fff;color:var(--ink);}
+  button.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+  footer.foot{text-align:center;color:var(--ink-soft);font-size:13px;padding:8px 0 4px;}
+  @media (max-width:560px){
+    body{font-size:16px;}
+    .actions{width:100%;}
+    .btn-primary{flex:1;}
+    .bar-inner{gap:10px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>My reasonable adjustments</h1>
+    <p class="lede">Tick anything that's true for you. When you're ready, make a one-page sheet you can show or send to a healthcare professional — so you don't have to explain it all in the room.</p>
+  </header>
+  <!-- ABOUT ME -->
+  <section class="card" aria-labelledby="about-h">
+    <h2 id="about-h">About me</h2>
+    <p class="intro">You don't have to fill anything in here — share only what you want to.</p>
+    <label class="field-label" for="name">My name (optional)</label>
+    <input type="text" id="name" autocomplete="off" placeholder="">
+    <div class="row-gap">
+      <span class="field-label">I am&hellip; (tap any that fit — or none)</span>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" aria-pressed="false">autistic</button>
+        <button type="button" class="chip" aria-pressed="false">ADHD</button>
+        <button type="button" class="chip" aria-pressed="false">AuDHD</button>
+        <button type="button" class="chip" aria-pressed="false">dyslexic</button>
+        <button type="button" class="chip" aria-pressed="false">dyspraxic</button>
+        <button type="button" class="chip" aria-pressed="false">neurodivergent</button>
+      </div>
+    </div>
+    <div class="row-gap">
+      <label class="field-label" for="id-own">In my own words (optional)</label>
+      <textarea id="id-own" placeholder="Anything you'd like them to know about how you identify or describe yourself."></textarea>
+    </div>
+  </section>
+  <div id="categories"></div>
+  <!-- ANYTHING ELSE -->
+  <section class="card" aria-labelledby="else-h">
+    <h2 id="else-h">Anything else</h2>
+    <p class="intro">Anything that doesn't fit above and you'd like them to know.</p>
+    <textarea id="notes" placeholder="For example: a past experience that affects me, who to contact, or what a good appointment looks like for me."></textarea>
+  </section>
+</div>
+<!-- ACTION BAR -->
+<div class="bar">
+  <div class="bar-inner">
+    <div class="count"><b id="count">0</b> selected</div>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="clearBtn">Clear all</button>
+      <button type="button" class="btn btn-primary" id="pdfBtn">Download PDF</button>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = [
+  {
+    title:"Talking with me",
+    intro:"Ways of communicating that work for me.",
+    items:[
+      "Please use clear, direct language — say exactly what you mean.",
+      "Give me time to take in what you've said before I answer.",
+      "If I can't speak right now, let me tell you another way — writing, typing, pointing, or on my phone.",
+      "Let me ask as many questions as I need.",
+      "Write down anything important so I can read it later.",
+      "Check I've understood before we move on.",
+      "Please don't rely on eye contact to tell whether I'm listening."
+    ]
+  },
+  {
+    title:"Knowing what to expect",
+    intro:"What helps me feel prepared and stay informed.",
+    items:[
+      "Tell me what's going to happen before it does.",
+      "Write out or talk me through the process, step by step.",
+      "Let me know who I'll be seeing.",
+      "Tell me how long I'm likely to wait.",
+      "Tell me straight away if anything changes."
+    ]
+  },
+  {
+    title:"The room and my senses",
+    intro:"What makes the environment more manageable for me.",
+    items:[
+      "Turn down bright lights if you can.",
+      "Let me wait somewhere quiet, or outside, until you're ready.",
+      "Let me use things that help me manage the environment — like headphones, sunglasses, or ear defenders.",
+      "Warn me before any sudden or loud noise.",
+      "Keep background noise as low as you can — talking over each other, TVs, radios.",
+      "Let me know if there are likely to be strong smells.",
+      "Tell me if equipment will be cold or feel strange against my skin."
+    ]
+  },
+  {
+    title:"Being examined or touched",
+    intro:"What helps me feel safe when you need to touch me or examine me.",
+    items:[
+      "Explain what you need to touch me for, and give me time to feel ready.",
+      "Tell me where you're going to touch me, not just that you're going to.",
+      "Light or unexpected touch can be harder for me than firm touch — please be considerate of this.",
+      "Talk me through each step as you go.",
+      "I may flinch or pull away. This doesn't mean I'm refusing care — please pause and check with me, rather than stopping.",
+      "Let me say stop at any point — and if I raise my hand, it means I need you to stop for a moment."
+    ]
+  },
+  {
+    title:"Pain and symptoms",
+    intro:"How to help me tell you what's wrong.",
+    items:[
+      "Help me describe my pain or symptoms — I may not read my own body's signals easily.",
+      "Offer me ways to show you how I feel or where it hurts — a 0–10 scale, a body map, or pointing — not just words.",
+      "Please don't judge how I'm feeling from my face or tone of voice."
+    ]
+  },
+  {
+    title:"If I'm finding it hard",
+    intro:"What helps if I start to feel overwhelmed.",
+    items:[
+      "Let me take a break or step out if I need to.",
+      "Let me move, fidget, or stim to stay calm.",
+      "Don't assume I'm okay just because I'm quiet.",
+      "Ask me what would help, or offer me choices.",
+      "Let me bring someone I trust, and listen to what they tell you about what I need."
+    ]
+  },
+  {
+    title:"Decisions about my care",
+    intro:"How to share information and involve me in a way I can take in.",
+    items:[
+      "Give me the important information in writing, so I can take it away and read it in my own time.",
+      "Offer the information in more than one way — written, spoken, or with diagrams — so I can take it in however works best for me.",
+      "Go through the information one step at a time, rather than all at once.",
+      "Give me time to think it over — please don't ask me to decide on the spot.",
+      "Involve me in decisions about my care."
+    ]
+  }
+];
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Build the category cards
+const host = document.getElementById('categories');
+DATA.forEach((cat,ci)=>{
+  const sec = document.createElement('section');
+  sec.className = 'card';
+  sec.setAttribute('aria-labelledby','cat-'+ci);
+  let html = `<h2 id="cat-${ci}">${cat.title}</h2><p class="intro">${cat.intro}</p><div class="statements">`;
+  cat.items.forEach((txt,ii)=>{
+    html += `<label class="opt">
+       <input type="checkbox" class="adj" data-cat="${ci}" data-i="${ii}">
+       <span class="box">${CHECK}</span>
+       <span class="txt">${txt}</span>
+     </label>`;
+  });
+  html += `</div>
+    <div class="ownwords">
+      <label class="field-label" for="own-${ci}">In my own words (optional)</label>
+      <textarea id="own-${ci}" data-own="${ci}" placeholder="Anything else about ${cat.title.toLowerCase()}."></textarea>
+    </div>`;
+  sec.innerHTML = html;
+  host.appendChild(sec);
+});
+// Identity chips
+const chipState = new Set();
+document.querySelectorAll('#chips .chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    const on = chip.getAttribute('aria-pressed')==='true';
+    chip.setAttribute('aria-pressed', on?'false':'true');
+    const label = chip.textContent.trim();
+    if(on) chipState.delete(label); else chipState.add(label);
+  });
+});
+// Live count
+const countEl = document.getElementById('count');
+function refreshCount(){
+  countEl.textContent = document.querySelectorAll('.adj:checked').length;
+}
+document.addEventListener('change',e=>{ if(e.target.classList.contains('adj')) refreshCount(); });
+// Clear all
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  if(!confirm('Clear everything and start again?')) return;
+  document.querySelectorAll('.adj:checked').forEach(c=>c.checked=false);
+  document.querySelectorAll('textarea').forEach(t=>t.value='');
+  document.getElementById('name').value='';
+  document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  chipState.clear();
+  refreshCount();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+// ---- PDF ----
+function joinIdentity(){
+  const arr = Array.from(chipState);
+  if(arr.length===0) return '';
+  if(arr.length===1) return arr[0];
+  if(arr.length===2) return arr[0]+' and '+arr[1];
+  return arr.slice(0,-1).join(', ')+' and '+arr[arr.length-1];
+}
+document.getElementById('pdfBtn').addEventListener('click',()=>{
+  try{ buildPDF(); }
+  catch(err){ console.error(err); alert('Sorry — something went wrong making the PDF. Please try again.'); }
+});
+function buildPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'pt',format:'a4'});
+  const PW = doc.internal.pageSize.getWidth();
+  const PH = doc.internal.pageSize.getHeight();
+  const M = 52;
+  const W = PW - M*2;
+  let y = M;
+  const INK=[46,42,38], SOFT=[107,99,88], TEAL=[36,86,73], LINE=[216,205,186];
+  function need(space){ if(y+space > PH-M){ doc.addPage(); y=M; } }
+  function setFont(style,size){ doc.setFont('helvetica',style); doc.setFontSize(size); }
+  function para(text,size,style,color,lh,indent){
+    indent=indent||0;
+    setFont(style,size); doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(text, W-indent);
+    lines.forEach(ln=>{ need(lh); doc.text(ln, M+indent, y); y+=lh; });
+  }
+  // Title
+  setFont('bold',23); doc.setTextColor(...INK);
+  doc.text('My reasonable adjustments', M, y); y+=14;
+  doc.setDrawColor(...TEAL); doc.setLineWidth(2);
+  doc.line(M, y, M+92, y); y+=26;
+  // Name
+  const name = document.getElementById('name').value.trim();
+  if(name){ para(name, 14, 'bold', INK, 19); y+=2; }
+  // Identity
+  const idJoin = joinIdentity();
+  const idOwn = document.getElementById('id-own').value.trim();
+  if(idJoin) para('I am '+idJoin+'.', 12, 'normal', INK, 17);
+  if(idOwn) para(idOwn, 11, 'italic', SOFT, 16);
+  if(name||idJoin||idOwn) y+=12;
+  // Intro line for the reader
+  para('These adjustments help me access care equally and with less distress. Please read them before we begin.', 11, 'italic', SOFT, 16);
+  y+=14;
+  // Categories — only selected
+  let any=false;
+  DATA.forEach((cat,ci)=>{
+    const picked=[];
+    document.querySelectorAll(`.adj[data-cat="${ci}"]:checked`).forEach(c=>{
+      picked.push(cat.items[+c.dataset.i]);
+    });
+    const own = document.getElementById('own-'+ci).value.trim();
+    if(picked.length===0 && !own) return;
+    any=true;
+    need(46);
+    y+=6;
+    setFont('bold',14); doc.setTextColor(...TEAL);
+    doc.text(cat.title, M, y); y+=15;
+    para(cat.intro, 10, 'italic', SOFT, 14);
+    y+=4;
+    picked.forEach(txt=>{
+      need(18);
+      setFont('normal',11.5); doc.setTextColor(...INK);
+      doc.text('•', M+4, y);
+      const lines = doc.splitTextToSize(txt, W-22);
+      lines.forEach((ln,idx)=>{ if(idx>0) need(15.5); doc.text(ln, M+20, y); y+=15.5; });
+    });
+    if(own){
+      y+=3;
+      para('In my own words: '+own, 11, 'italic', SOFT, 15.5, 4);
+    }
+    y+=8;
+  });
+  // Anything else
+  const notes = document.getElementById('notes').value.trim();
+  if(notes){
+    need(40); y+=6;
+    setFont('bold',14); doc.setTextColor(...TEAL);
+    doc.text('Anything else', M, y); y+=16;
+    para(notes, 11.5, 'normal', INK, 16);
+    y+=8;
+  }
+  if(!any && !notes){
+    alert('Tick at least one statement (or add a note) before making your sheet.');
+    return;
+  }
+  // Footer on every page
+  const pages = doc.internal.getNumberOfPages();
+  const today = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  for(let p=1;p<=pages;p++){
+    doc.setPage(p);
+    setFont('normal',8.5); doc.setTextColor(...SOFT);
+    doc.text('Reasonable adjustments checklist · ndminds.org · '+today, M, PH-30);
+    doc.text(p+' of '+pages, PW-M, PH-30, {align:'right'});
+  }
+  const safe = (name? name.replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-')+'-' : '');
+  doc.save(safe+'reasonable-adjustments.pdf');
+}
+refreshCount();
+</script>
+</body>
+</html>

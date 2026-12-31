@@ -557,6 +557,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   <header class="top">
     <h1>My reasonable adjustments</h1>
     <p class="lede">Tick what’s true for you. Skip the rest. Then download a sheet you can show or send to healthcare staff.</p>
+    <p class="lede privacy">Use it for any appointment, including mental health.</p>
     <p class="lede privacy">We don’t see or keep what you write.</p>
   </header>
 
@@ -665,24 +666,14 @@ const DATA = [
       { text:"Make sure I can keep using:", fill:true, example:"for example, headphones or sunglasses",
         ifEmpty:"Make sure I can keep using the things that help me." }
   ]},
-  { title:"Examining or touching me", items:[
-      "Talk it through with me before you get any equipment out.",
-      "Explain where you need to touch me, and why.",
-      "Check I’m ready before you start.",
-      "Use firm touch, not light touch.",
-      "If I flinch, pause and check with me. I’m not refusing care.",
-      "Agree a stop signal with me.",
-      "Tell me first if there’s a part you can’t stop.",
-      "Warn me if something will feel cold or strange.",
-      "Ask me what helps with needles."
-  ]},
-  { title:"Pain and symptoms",
-    notice:"What you might notice when I’m in pain", noticeExample:"For example, I hold my stomach",
+  { title:"How I’m feeling",
+    notice:"What you might notice when I’m in pain or struggling", noticeExample:"For example, I hold my stomach",
     ownLabel:"What helps me, in my own words",
     items:[
+      "Believe me when I say I’m struggling, even if I look okay.",
       "Believe me about my pain, even if I don’t look like I’m in pain.",
       "I may not notice pain, or I may notice it late. Please look for other signs too.",
-      "Help me describe my symptoms.",
+      "Help me describe how I’m feeling.",
       "Give me other ways to show pain, like pointing or a scale."
   ]},
   { title:"If I’m overwhelmed",
@@ -709,6 +700,17 @@ const DATA = [
       { text:"To take in information, I need:", choices:["Bullet points","Diagrams","Easy read","Voice notes"], other:"Something else",
         ifEmpty:"Ask me how I need information to be given." },
       "Talk to me about my options for medicines. Some are hard for me to take."
+  ]},
+  { title:"Being examined or touched", items:[
+      "Talk it through with me before you get any equipment out.",
+      "Explain where you need to touch me, and why.",
+      "Check I’m ready before you start.",
+      "Use firm touch, not light touch.",
+      "If I flinch, pause and check with me. I’m not refusing care.",
+      "Agree a stop signal with me.",
+      "Tell me first if there’s a part you can’t stop.",
+      "Warn me if something will feel cold or strange.",
+      "Ask me what helps with needles."
   ]}
 ];
 // ===== End of checklist wording =====

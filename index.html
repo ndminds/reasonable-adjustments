@@ -6,7 +6,7 @@
 <title>My Reasonable Adjustments</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>/* jsPDF 2.5.1, built in so the PDF works without loading anything else */
 /** @license
  *
@@ -440,7 +440,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     color:var(--teal);font-weight:700;margin:0 0 10px;
   }
   h1{
-    font-family:'Fraunces',Georgia,serif;
+    font-family:'Rubik',system-ui,sans-serif;
     font-weight:600;font-size:clamp(32px,6vw,46px);
     line-height:1.08;margin:0 0 14px;letter-spacing:-.01em;
   }
@@ -454,7 +454,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     box-shadow:var(--shadow);
   }
   .card h2{
-    font-family:'Fraunces',Georgia,serif;
+    font-family:'Rubik',system-ui,sans-serif;
     font-weight:600;font-size:24px;margin:0 0 4px;letter-spacing:-.01em;
   }
   .intro{color:var(--ink-soft);margin:0 0 18px;font-size:16px;}
@@ -539,7 +539,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .privacy{margin-top:8px;}
   .notice{margin:14px 0 18px;}
   .card h2+.statements{margin-top:16px;}
-  .card h3{font-weight:700;font-size:19px;margin:28px 0 6px;}
+  .card h3{font-family:'Rubik',system-ui,sans-serif;font-weight:600;font-size:19px;margin:28px 0 6px;}
   .card h2+h3{margin-top:18px;}
   .help{margin:0 0 10px;font-size:16px;}
   .help.soft{color:var(--ink-soft);}
@@ -629,7 +629,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 // more = extra ticks that only appear once the statement is ticked.
 // ifEmpty = what the PDF says if nothing was written or chosen.
 const DATA = [
-  { title:"When we communicate", items:[
+  { title:"Communicating with me", items:[
       "Use clear, direct language.",
       "Don’t expect eye contact. I’m still listening.",
       "Give me other ways to answer, like writing or pointing.",
@@ -639,7 +639,7 @@ const DATA = [
         more:[ "Keep it where I can reach it.",
                "Wait while I use it. Please don’t guess or finish my sentences." ] }
   ]},
-  { title:"When I’m taking things in", items:[
+  { title:"Giving me time to process", items:[
       "Book me a longer appointment.",
       "Explain things one step at a time.",
       "Wait while I think about my answer.",
@@ -647,14 +647,14 @@ const DATA = [
       "Write down anything important.",
       "Check I’ve understood."
   ]},
-  { title:"When I need to know what to expect", items:[
+  { title:"Knowing what to expect", items:[
       "Explain what will happen before it does.",
       "Tell me who I’ll be seeing.",
       "Keep me updated on how long I’ll wait.",
       "Explain any changes, and why they are happening.",
       "Keep the same staff, where you can."
   ]},
-  { title:"When I’m in the waiting area or room", items:[
+  { title:"The space around me", items:[
       "Turn down bright lights.",
       "Give me somewhere quiet to wait.",
       "Keep background noise low.",
@@ -665,7 +665,7 @@ const DATA = [
       { text:"Make sure I can keep using:", fill:true, example:"for example, headphones or sunglasses",
         ifEmpty:"Make sure I can keep using the things that help me." }
   ]},
-  { title:"When you examine or touch me", items:[
+  { title:"Examining or touching me", items:[
       "Talk it through with me before you get any equipment out.",
       "Explain where you need to touch me, and why.",
       "Check I’m ready before you start.",
@@ -676,7 +676,7 @@ const DATA = [
       "Warn me if something will feel cold or strange.",
       "Ask me what helps with needles."
   ]},
-  { title:"When I’m in pain or unwell",
+  { title:"Pain and symptoms",
     notice:"What you might notice when I’m in pain", noticeExample:"For example, I hold my stomach",
     ownLabel:"What helps me, in my own words",
     items:[
@@ -685,7 +685,7 @@ const DATA = [
       "Help me describe my symptoms.",
       "Give me other ways to show pain, like pointing or a scale."
   ]},
-  { title:"When I’m overwhelmed",
+  { title:"If I’m overwhelmed",
     notice:"What you might notice when I’m overwhelmed", noticeExample:"For example, I go quiet",
     ownLabel:"What helps me, in my own words",
     items:[
@@ -697,13 +697,13 @@ const DATA = [
       "Give me time before you suggest anything.",
       "Offer me two choices. This helps me."
   ]},
-  { title:"When someone is supporting me", who:"Who they are",
+  { title:"The person supporting me", who:"Who they are",
     items:[
       "Include the person who is with me.",
       "Listen to what they tell you about what I need.",
       "Speak to me, not just to them."
   ]},
-  { title:"When there’s a decision to make", items:[
+  { title:"Making decisions", items:[
       "Involve me in every decision.",
       "Give me time to decide.",
       { text:"To take in information, I need:", choices:["Bullet points","Diagrams","Easy read","Voice notes"], other:"Something else",

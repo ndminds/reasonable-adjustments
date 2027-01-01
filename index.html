@@ -550,6 +550,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .status{max-width:760px;margin:0 auto 12px;padding:12px 14px;background:#fff;border:1.5px solid var(--teal);border-radius:11px;font-size:16px;line-height:1.45;}
   .status a{color:var(--teal-deep);font-weight:700;}
   .status span{display:block;font-size:15px;color:var(--ink-soft);margin-top:4px;}
+  .sections-top{margin:26px 0 14px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;}
+  .sections-top p{margin:0;font-size:17px;flex:1 1 260px;}
+  #openAll{flex:0 0 auto;background:#fff;border:1.5px solid var(--border-strong);}
+  #categories .card{padding-top:0;padding-bottom:0;margin-top:12px;margin-bottom:12px;}
+  #categories .card h2{margin:0;}
+  .opener{display:flex;width:100%;min-height:64px;align-items:center;justify-content:space-between;gap:14px;background:none;border:0;padding:16px 0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;font-size:21px;line-height:1.25;}
+  .opener:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:8px;}
+  .opener .tally{display:block;font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--teal-deep);line-height:1.4;}
+  .arrow{width:26px;height:26px;flex:0 0 auto;color:var(--teal);}
+  .opener[aria-expanded=true] .arrow{transform:rotate(180deg);}
+  .panel{padding-bottom:24px;}
+  .panel[hidden]{display:none;}
+  .panel h3{font-size:18px;margin:24px 0 10px;}
+  .panel .statements:empty{display:none;}
+  .panel .statements:empty+h3{margin-top:4px;}
+  .panel .notice{margin:4px 0 18px;}
+  .statements.after{margin-top:22px;}
 </style>
 </head>
 <body>
@@ -572,22 +589,31 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <input type="text" id="called" autocomplete="off">
     </div>
     <div class="row-gap" role="group" aria-labelledby="iam-l">
-      <span class="field-label" id="iam-l">I am: (tap any that fit, or none)</span>
+      <span class="field-label" id="iam-l">Words that fit me (choose any, or none)</span>
       <div class="chips" id="chips">
         <button type="button" class="chip" aria-pressed="false">autistic</button>
         <button type="button" class="chip" aria-pressed="false">ADHD</button>
         <button type="button" class="chip" aria-pressed="false">AuDHD</button>
         <button type="button" class="chip" aria-pressed="false">dyslexic</button>
         <button type="button" class="chip" aria-pressed="false">dyspraxic</button>
+        <button type="button" class="chip" aria-pressed="false">dyscalculic</button>
+        <button type="button" class="chip" aria-pressed="false">Tourette’s</button>
+        <button type="button" class="chip" aria-pressed="false">OCD</button>
+        <button type="button" class="chip" aria-pressed="false">bipolar</button>
+        <button type="button" class="chip" aria-pressed="false">sensory processing differences</button>
         <button type="button" class="chip" aria-pressed="false">neurodivergent</button>
       </div>
     </div>
     <div class="row-gap">
       <label class="field-label" for="id-own">In my own words (optional)</label>
-      <textarea id="id-own" placeholder="Anything you’d like them to know about how you identify or describe yourself."></textarea>
+      <textarea id="id-own" style="min-height:108px" placeholder="Anything you’d like to share about your experiences or how you identify."></textarea>
     </div>
   </section>
 
+  <div class="sections-top">
+    <p>Open the sections that matter to you. You don’t need to do them all.</p>
+    <button type="button" class="btn btn-ghost" id="openAll">Open all sections</button>
+  </div>
   <div id="categories"></div>
 
   <!-- BEFORE YOU DOWNLOAD -->
@@ -628,94 +654,132 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 // A plain line is a statement to tick.
 // fill = adds a box to write in. example = the small words underneath.
 // more = extra ticks that only appear once the statement is ticked.
+// head = a small heading above the statements that follow it. head:"" ends the group.
+// boxes = boxes to write in, at the top of a section.
 // ifEmpty = what the PDF says if nothing was written or chosen.
 const DATA = [
   { title:"Communicating with me", items:[
       "Use clear, direct language.",
-      "Don’t expect eye contact. I’m still listening.",
-      "Give me other ways to answer, like writing or pointing.",
+      "I may not make eye contact. I’m still listening.",
+      "Give me other ways to answer, like writing, drawing or pointing.",
       "I can’t always speak. I can still understand you.",
-      { text:"I use this to communicate:", fill:true, example:"for example, AAC or symbols",
-        ifEmpty:"I use another way to communicate.",
+      { text:"My preferred way to communicate is:", fill:true, example:"Tick to write it here",
+        ifEmpty:"Ask me how I prefer to communicate." },
+      { text:"I use AAC:", fill:true, example:"Tick to write what you use, for example, an app or symbols",
+        ifEmpty:"I use AAC.",
         more:[ "Keep it where I can reach it.",
                "Wait while I use it. Please don’t guess or finish my sentences." ] }
   ]},
   { title:"Giving me time to process", items:[
       "Book me a longer appointment.",
       "Explain things one step at a time.",
+      "Write down anything important.",
+      { text:"To take in information, I need:", choices:["Bullet points","Diagrams","Easy read","Voice notes"], other:"Something else",
+        example:"Tick to choose what you need", ifEmpty:"Ask me how I need information to be given." },
       "Wait while I think about my answer.",
       "Give me time to ask questions.",
-      "Write down anything important.",
       "Check I’ve understood."
   ]},
   { title:"Knowing what to expect", items:[
       "Explain what will happen before it does.",
       "Tell me who I’ll be seeing.",
+      "Tell me who each person is and why they are there.",
       "Keep me updated on how long I’ll wait.",
       "Explain any changes, and why they are happening.",
       "Keep the same staff, where you can."
   ]},
   { title:"The space around me", items:[
-      "Turn down bright lights.",
-      "Give me somewhere quiet to wait.",
-      "Keep background noise low.",
-      "Warn me before loud noises.",
-      "Warn me about strong smells.",
-      "Keep the number of people low.",
-      "Tell me who each person is and why they are there.",
-      { text:"Make sure I can keep using:", fill:true, example:"for example, headphones or sunglasses",
-        ifEmpty:"Make sure I can keep using the things that help me." }
+      { head:"When I’m waiting, it helps to:" },
+      "Have a quieter appointment time, like the first or last of the day",
+      "Wait somewhere quiet",
+      "Wait outside until you’re ready for me",
+      { head:"To reduce sensory overwhelm, I need:" },
+      "Dimmer lights",
+      "Less background noise",
+      "Fewer people in the room",
+      "A warning before loud noises",
+      "A warning about strong smells",
+      { head:"" },
+      { text:"The sensory aids that help me are:", fill:true, example:"Tick to write it here",
+        ifEmpty:"Make sure I can keep using my sensory aids." }
   ]},
-  { title:"How I’m feeling",
-    notice:"What you might notice when I’m in pain or struggling", noticeExample:"For example, I hold my stomach",
+  { title:"Talking about how I feel", items:[
+      { head:"What can be hard for me:" },
+      "I experience alexithymia. This means it’s hard for me to understand and describe my feelings.",
+      "Questions about feelings can be hard for me. If I say “I don’t know”, I mean it. I’m not avoiding the question.",
+      "I can’t picture things in my mind, so being asked to imagine something doesn’t work for me.",
+      { head:"What helps me to explain:" },
+      "I describe things in ways that make sense to me. Please stay with my way of describing them.",
+      "It’s easier for me to talk about specific examples than general questions like “How are you feeling?”",
+      "I use comparisons to explain how I feel, like a film, a song or a story.",
+      "My usual routine (for example, sleep, eating or socialising) may be different from other people’s. Please ask what has changed, not just what I do.",
+      { head:"Checking we understand each other:" },
+      "Please tell me what you’ve understood, so we can check it together."
+  ]},
+  { title:"Pain and distress",
+    boxes:[ { label:"What you might notice when I’m in pain or distress", example:"For example, I go very quiet" } ],
     ownLabel:"What helps me, in my own words",
     items:[
-      "Believe me when I say I’m struggling, even if I look okay.",
-      "Believe me about my pain, even if I don’t look like I’m in pain.",
+      { head:"How I experience it and show it:" },
+      "My face may not show pain or distress. Please listen to how I describe it.",
+      "I may cry out, make a lot of noise or talk very fast. It’s hard for me to control this when I’m in pain or distress.",
+      "I can feel small changes in my body. These sensations are real. Please don’t dismiss them.",
       "I may not notice pain, or I may notice it late. Please look for other signs too.",
-      "Help me describe how I’m feeling.",
-      "Give me other ways to show pain, like pointing or a scale."
+      { head:"How I can tell you about it:" },
+      "It can help to ask where I feel pain or distress in my body. I can point or show you.",
+      "My pain may not fit words like “sharp” or “dull”. Please go with my own description.",
+      "To use a pain scale, I first need to work out with you what the numbers mean."
   ]},
   { title:"If I’m overwhelmed",
-    notice:"What you might notice when I’m overwhelmed", noticeExample:"For example, I go quiet",
+    boxes:[ { label:"What can overwhelm me", example:"For example, lots of questions at once" },
+            { label:"What you might notice", example:"For example, I pace up and down" } ],
     ownLabel:"What helps me, in my own words",
     items:[
-      "Stop talking and give me some space. Stay nearby.",
+      { head:"What helps me:" },
+      "Words can be hard to process when I’m overwhelmed. Please give me quiet and space, but stay nearby.",
       "Stay with me and talk to me calmly.",
       "Offer me a break.",
-      "Don’t stop me moving or fidgeting. It helps me.",
+      "Don’t stop me moving, pacing or fidgeting. It helps me.",
       "Ask me what I need.",
       "Give me time before you suggest anything.",
       "Offer me two choices. This helps me."
   ]},
   { title:"The person supporting me", who:"Who they are",
     items:[
-      "Include the person who is with me.",
-      "Listen to what they tell you about what I need.",
-      "Speak to me, not just to them."
+      "Please include the person who is with me.",
+      "They can help explain what I need.",
+      "Please speak to me first, not just to them.",
+      "I’d like them to speak for me.",
+      "Having them with me helps me to regulate, even if they don’t say anything."
   ]},
   { title:"Making decisions", items:[
       "Involve me in every decision.",
+      "Explain what each choice would mean for me, in a way that makes sense to me.",
       "Give me time to decide.",
-      { text:"To take in information, I need:", choices:["Bullet points","Diagrams","Easy read","Voice notes"], other:"Something else",
-        ifEmpty:"Ask me how I need information to be given." },
       "Talk to me about my options for medicines. Some are hard for me to take."
   ]},
   { title:"Being examined or touched", items:[
+      { head:"Before you start:" },
       "Talk it through with me before you get any equipment out.",
       "Explain where you need to touch me, and why.",
+      "Tell me first if there’s a part you can’t stop.",
+      "Ask me what helps with needles.",
+      "Agree a stop signal with me.",
       "Check I’m ready before you start.",
+      { head:"While it’s happening:" },
+      "Warn me if something will feel cold or strange.",
       "Use firm touch, not light touch.",
       "If I flinch, pause and check with me. I’m not refusing care.",
-      "Agree a stop signal with me.",
-      "Tell me first if there’s a part you can’t stop.",
-      "Warn me if something will feel cold or strange.",
-      "Ask me what helps with needles."
+      { head:"Afterwards:" },
+      "Tell me when it’s finished.",
+      "I need quiet time to regulate before you ask me anything else.",
+      "Please give me a chance to ask what you did and why."
   ]}
 ];
 // ===== End of checklist wording =====
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARROW = '<svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const $ = id => document.getElementById(id);
 const val = id => { const e=$(id); return e ? e.value.trim() : ''; };
 const ticked = id => { const e=$(id); return !!(e && e.checked); };
@@ -729,13 +793,20 @@ DATA.forEach((cat,ci)=>{
   const sec = document.createElement('section');
   sec.className = 'card';
   sec.setAttribute('aria-labelledby','cat-'+ci);
-  let html = `<h2 id="cat-${ci}">${cat.title}</h2>`;
-  if(cat.notice) html += `<div class="notice"><label class="field-label" for="notice-${ci}">${cat.notice} (optional)</label>
-    <textarea id="notice-${ci}" placeholder="${cat.noticeExample}"></textarea></div>`;
+  let html = `<h2 id="cat-${ci}"><button type="button" class="opener" aria-expanded="false" aria-controls="panel-${ci}">
+    <span class="name">${cat.title}<span class="tally" id="tally-${ci}"></span></span>${ARROW}</button></h2><div class="panel" id="panel-${ci}" hidden>`;
+  (cat.boxes||[]).forEach((b,bi)=>{ html += `<div class="notice"><label class="field-label" for="box-${ci}-${bi}">${b.label} (optional)</label>
+    <textarea id="box-${ci}-${bi}" placeholder="${b.example}"></textarea></div>`; });
   html += '<div class="statements">';
   cat.items.forEach((it,ii)=>{
     const id = `s-${ci}-${ii}`;
     if(typeof it==='string'){ html += tickRow(id,it); return; }
+    if('head' in it){
+      html += '</div>' + (it.head
+        ? `<h3 id="h-${id}">${it.head}</h3><div class="statements" role="group" aria-labelledby="h-${id}">`
+        : '<div class="statements after">');
+      return;
+    }
     html += tickRow(id,it.text,it.example,'x-'+id) + `<div class="extra" id="x-${id}" hidden>`;
     if(it.fill) html += `<input type="text" id="f-${id}" autocomplete="off" aria-label="${it.text}" placeholder="Write it here">`;
     (it.more||it.choices||[]).forEach((m,mi)=>{ html += tickRow(`${id}-${mi}`,m); });
@@ -744,10 +815,21 @@ DATA.forEach((cat,ci)=>{
   });
   html += '</div>';
   if(cat.who) html += `<div class="ownwords"><label class="field-label" for="who-${ci}">${cat.who} (optional)</label><input type="text" id="who-${ci}" autocomplete="off"></div>`;
-  html += `<div class="ownwords"><label class="field-label" for="own-${ci}">${cat.ownLabel||'In my own words'} (optional)</label><textarea id="own-${ci}"></textarea></div>`;
+  html += `<div class="ownwords"><label class="field-label" for="own-${ci}">${cat.ownLabel||'In my own words'} (optional)</label><textarea id="own-${ci}"></textarea></div></div>`;
   sec.innerHTML = html;
   $('categories').appendChild(sec);
 });
+
+// Open and close the sections
+const openers = Array.from(document.querySelectorAll('.opener'));
+function setOpen(btn,open){
+  btn.setAttribute('aria-expanded', String(open));
+  $(btn.getAttribute('aria-controls')).hidden = !open;
+}
+function allOpen(){ return openers.every(b=>b.getAttribute('aria-expanded')==='true'); }
+function labelOpenAll(){ $('openAll').textContent = allOpen() ? 'Close all sections' : 'Open all sections'; }
+openers.forEach(b=>b.addEventListener('click',()=>{ setOpen(b, b.getAttribute('aria-expanded')!=='true'); labelOpenAll(); }));
+$('openAll').addEventListener('click',()=>{ const open=!allOpen(); openers.forEach(b=>setOpen(b,open)); labelOpenAll(); });
 
 // Identity chips
 const chipState = new Set();
@@ -764,8 +846,15 @@ document.querySelectorAll('#chips .chip').forEach(chip=>{
 // Hidden extras are never counted or printed, but come back if the statement is ticked again.
 function refresh(){
   document.querySelectorAll('.adj[data-extra]').forEach(c=>{ $(c.dataset.extra).hidden = !c.checked; });
-  $('count').textContent = Array.from(document.querySelectorAll('.adj:checked')).filter(c=>!c.closest('[hidden]')).length;
+  const live = root => Array.from(root.querySelectorAll('.adj:checked')).filter(c=>!c.closest('.extra[hidden]')).length;
+  $('count').textContent = live(document);
+  DATA.forEach((cat,ci)=>{
+    const panel = $('panel-'+ci), n = live(panel);
+    const wrote = Array.from(panel.querySelectorAll('textarea,input[type=text]')).some(t=>t.value.trim() && !t.closest('.extra[hidden]'));
+    $('tally-'+ci).textContent = n ? n+' ticked' : (wrote ? 'Words added' : '');
+  });
 }
+document.addEventListener('input',refresh);
 document.addEventListener('change',e=>{ if(e.target.classList.contains('adj')) refresh(); });
 
 // Clear all
@@ -775,6 +864,7 @@ $('clearBtn').addEventListener('click',()=>{
   document.querySelectorAll('textarea,input[type=text]').forEach(t=>t.value='');
   document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
   chipState.clear();
+  openers.forEach(b=>setOpen(b,false)); labelOpenAll();
   $('status').hidden = true;
   refresh();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -852,13 +942,15 @@ function buildPDF(){
   // Collect what was ticked and typed
   const chosen=[];
   DATA.forEach((cat,ci)=>{
-    const lines=[];   // each line: {t:text, sub:true if indented}
-    const notice = cat.notice ? val('notice-'+ci) : '';
-    if(notice) lines.push({t:cat.notice+': '+notice});
+    const lines=[];   // each line: {t:text, level:how far in, dash or head}
+    (cat.boxes||[]).forEach((bx,bi)=>{ const v = val(`box-${ci}-${bi}`); if(v) lines.push({t:bx.label+': '+v}); });
+    let head = '', level = 0;   // small heading, printed only if something under it is ticked
     cat.items.forEach((it,ii)=>{
       const id=`s-${ci}-${ii}`;
+      if(typeof it!=='string' && 'head' in it){ head = it.head; level = head ? 1 : 0; return; }
       if(!ticked(id)) return;
-      if(typeof it==='string'){ lines.push({t:it}); return; }
+      if(head){ lines.push({t:head,head:true}); head=''; }
+      if(typeof it==='string'){ lines.push({t:it,level}); return; }
       if(it.choices){
         const picks = it.choices.filter((c,mi)=>ticked(`${id}-${mi}`)).map(c=>c.toLowerCase());
         const other = val('o-'+id); if(other) picks.push(other);
@@ -866,8 +958,8 @@ function buildPDF(){
         return;
       }
       const f = val('f-'+id);
-      lines.push({t: f ? it.text+' '+f : it.ifEmpty});
-      (it.more||[]).forEach((m,mi)=>{ if(ticked(`${id}-${mi}`)) lines.push({t:m,sub:true}); });
+      lines.push({t: f ? it.text+' '+f : (it.ifEmpty||it.text)});
+      (it.more||[]).forEach((m,mi)=>{ if(ticked(`${id}-${mi}`)) lines.push({t:m,level:level+1,dash:true}); });
     });
     const who = cat.who ? val('who-'+ci) : '';
     if(who) lines.push({t:cat.who+': '+who});
@@ -894,7 +986,7 @@ function buildPDF(){
   const idOwn = val('id-own');
   if(name) para('Name: '+name, 13, 'bold', INK, 18, 0, headW);
   if(called) para('I like to be called: '+called, 12, 'normal', INK, 17, 0, headW);
-  if(idJoin) para('I am: '+idJoin, 12, 'normal', INK, 17, 0, headW);
+  if(idJoin) para('Words that fit me: '+idJoin, 12, 'normal', INK, 17, 0, headW);
   if(idOwn) para(idOwn, 11.5, 'normal', INK, 16, 0, headW);
   y = Math.max(y+8, M-14+LH+22);
   // The important thing they want at the top
@@ -926,19 +1018,19 @@ function buildPDF(){
     setFont('bold',13.5); doc.setTextColor(...NAVY);
     doc.text(t, M, y); y+=18;
   }
-  function bullet(txt,sub){
-    const X = sub ? 20 : 0;
+  function bullet(txt,level,dash){
+    const X = (level||0)*(dash?20:14);
     setFont('normal',11.5);
     const lines = doc.splitTextToSize(txt, W-18-X);
     need(Math.min(lines.length,4)*15.5);
     lines.forEach((ln,i)=>{
       need(15.5); setFont('normal',11.5); doc.setTextColor(...INK);
-      if(i===0) doc.text(sub?'\u2013':'\u2022', M+3+X, y);
+      if(i===0) doc.text(dash?'\u2013':'\u2022', M+3+X, y);
       doc.text(ln, M+18+X, y); y+=15.5;
     });
     y+=2.5;
   }
-  chosen.forEach(c=>{ heading(c.title); c.lines.forEach(l=>bullet(l.t,l.sub)); });
+  chosen.forEach(c=>{ heading(c.title); c.lines.forEach(l=>{ if(l.head){ need(34); para(l.t, 11.5, 'bold', INK, 17); } else bullet(l.t,l.level,l.dash); }); });
   if(notes){ heading(PDF_WORDS.notesTitle); para(notes, 11.5, 'normal', INK, 16); }
   if(ticked('record')){ heading(PDF_WORDS.recordTitle); para(PDF_WORDS.record, 11.5, 'normal', INK, 16); }
   // Information box, kept together
